@@ -1,4 +1,4 @@
-function StickerCard({ number, name, group, status }) {
+function StickerCard({ number, name, group, status, onStatusChange }) {
   const statusColors = {
     tengo: '#4caf50',
     repetida: '#ffeb3b',
@@ -7,6 +7,7 @@ function StickerCard({ number, name, group, status }) {
 
   return (
     <div
+      onClick={onStatusChange}
       style={{
         backgroundColor: statusColors[status] || '#e0e0e0',
         color: '#111',
@@ -15,6 +16,8 @@ function StickerCard({ number, name, group, status }) {
         margin: '12px 0',
         boxShadow: '0 2px 6px rgba(0, 0, 0, 0.15)',
         maxWidth: '280px',
+        cursor: 'pointer',
+        transition: 'background-color 0.2s ease',
       }}
     >
       <strong>Número:</strong> {number}
