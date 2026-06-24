@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import StickerCard from './components/stickercard'
+import AlbumSummary from './components/AlbumSummary'
 import { stickers } from './data/stickers'
 import './App.css'
 
@@ -45,6 +46,7 @@ function App() {
   return (
     <main style={{ padding: '24px', fontFamily: 'Arial, sans-serif' }}>
       <h1>Album Mundial 2026</h1>
+      <AlbumSummary stickers={stickers} statuses={statuses} />
 
       <div style={{ marginBottom: '16px' }}>
         <input
