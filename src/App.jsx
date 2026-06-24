@@ -12,6 +12,8 @@ function App() {
       return acc
     }, {})
   )
+  const [searchText, setSearchText] = useState('')
+  const [activeFilter, setActiveFilter] = useState('todas')
 
   const handleStatusChange = (id) => {
     setStatuses((prevStatuses) => {
@@ -26,10 +28,58 @@ function App() {
     })
   }
 
+  const filteredStickers = stickers.filter((sticker) => {
+    const normalizedSearch = searchText.trim().toLowerCase()
+    const matchesSearch =
+      normalizedSearch.length === 0 ||
+      sticker.name.toLowerCase().includes(normalizedSearch) ||
+      String(sticker.id).includes(normalizedSearch)
+
+    const currentStatus = statuses[sticker.id] || 'falta'
+    const matchesFilter =
+      activeFilter === 'todas' || currentStatus === activeFilter
+
+    return matchesSearch && matchesFilter
+  })
+
   return (
     <main style={{ padding: '24px', fontFamily: 'Arial, sans-serif' }}>
       <h1>Album Mundial 2026</h1>
-      {stickers.slice(0, 5).map((sticker) => (
+
+      <div style={{ marginBottom: '16px' }}>
+        <input
+          type="text"
+          placeholder="Buscar por nombre o número"
+          value={searchText}
+          onChange={(e) => setSearchText(e.target.value)}
+          style={{ padding: '8px', width: '260px', marginRight: '8px' }}
+        />
+      </div>
+
+      <div style={{ marginBottom: '16px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        {['todas', 'tengo', 'repetida', 'falta'].map((filter) => (
+          <button
+            key={filter}
+            type="button"
+            onClick={() => setActiveFilter(filter)}
+            style={{
+              padding: '8px 12px',
+              borderRadius: '6px',
+              border: activeFilter === filter ? '2px solid #1e88e5' : '1px solid #ccc',
+              backgroundColor: activeFilter === filter ? '#e3f2fd' : '#fff',
+              cursor: 'pointer',
+            }}
+          >
+            {filter === 'todas' ? 'Todas' : filter === 'falta' ? 'Faltan' : filter.charAt(0).toUpperCase() + filter.slice(1)}
+          </button>
+        ))}
+      </div>
+
+      <p style={{ marginBottom: '12px' }}>
+        Figuritas visibles: {filteredStickers.length}
+      </p>
+
+      {filteredStickers.slice(0, 5).map((sticker) => (
         <StickerCard
           key={sticker.id}
           number={sticker.id}
