@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import StickerCard from './components/stickercard'
 import AlbumSummary from './components/AlbumSummary'
 import { stickers } from './data/stickers'
@@ -7,14 +7,33 @@ import './App.css'
 const statusOrder = ['falta', 'tengo', 'repetida']
 
 function App() {
-  const [statuses, setStatuses] = useState(() =>
-    stickers.reduce((acc, sticker) => {
+  const [statuses, setStatuses] = useState(() => {
+    const defaultStatuses = stickers.reduce((acc, sticker) => {
       acc[sticker.id] = 'falta'
       return acc
     }, {})
-  )
+
+    return defaultStatuses
+  })
   const [searchText, setSearchText] = useState('')
   const [activeFilter, setActiveFilter] = useState('todas')
+
+  useEffect(() => {
+    const savedStatuses = localStorage.getItem('album-statuses')
+
+    if (savedStatuses) {
+      try {
+        const parsedStatuses = JSON.parse(savedStatuses)
+        setStatuses((prevStatuses) => ({ ...prevStatuses, ...parsedStatuses }))
+      } catch (error) {
+        console.error('No se pudo cargar los estados guardados', error)
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    localStorage.setItem('album-statuses', JSON.stringify(statuses))
+  }, [statuses])
 
   const handleStatusChange = (id) => {
     setStatuses((prevStatuses) => {
